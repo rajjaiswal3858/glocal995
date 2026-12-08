@@ -1,0 +1,94 @@
+/* ============================================================
+   GLOCAL AI · INTRO SPLASH  (home page, #gx-intro)
+   Ported from https://aiglocal2.vercel.app/ and re-tinted to this site's sage / blush / cream palette on black.
+   Kept out of the build recolour pass (scripts/theme/recolor.mjs SKIP): the
+   Day / Night values here are final.
+   Emblem strokes draw in, the Glocal AI wordmark writes itself letter by
+   letter, a sage dot drops onto the "i", then the curtain lifts.
+   Skipped under reduced motion.
+   ============================================================ */
+.gx-intro { --gi-bg: #fefaf3; --gi-ink: #202020; --gi-hot: #83a281; --gi-cool: #4e684c; --gi-rule: rgba(32, 32, 32, .28); --gi-grad: url(#gx-intro-ai-day); --gi-soft: rgba(32, 32, 32, .8); --gi-glow: rgba(131, 162, 129, .12); }
+html[data-theme="night"] .gx-intro { --gi-bg: #000000; --gi-ink: #ffffff; --gi-hot: #97b196; --gi-cool: #b9d0b4; --gi-rule: rgba(250, 240, 243, .3); --gi-grad: url(#gx-intro-ai-night); --gi-soft: rgba(250, 240, 243, .78); --gi-glow: rgba(131, 162, 129, .26); }
+
+/* Pre-paint cover so the header doesn't flash before the intro mounts (fails open after 2s). */
+html:not(.gx-intro-on):not(.gx-intro-off) body.home::before {
+  content: ""; position: fixed; inset: 0; z-index: 2147483000; background: #fefaf3;
+  animation: gx-intro-failsafe 0s linear 2s forwards;
+}
+html[data-theme="night"]:not(.gx-intro-on):not(.gx-intro-off) body.home::before { background: #000000; }
+@keyframes gx-intro-failsafe { to { visibility: hidden; } }
+
+.gx-intro { display: none; }
+html.gx-intro-on { overflow: hidden; }
+html.gx-intro-on .gx-intro,
+.gx-intro.is-leaving {
+  display: flex; position: fixed; inset: 0; z-index: 2147483001;
+  align-items: center; justify-content: center;
+  background: radial-gradient(60% 50% at 50% 46%, var(--gi-glow), transparent 70%), var(--gi-bg);
+  font-family: 'Urbanist', 'Open Sans', system-ui, sans-serif;
+  will-change: transform;
+}
+.gx-intro__defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+.gx-intro__stage { display: flex; flex-direction: column; align-items: center; gap: clamp(28px, 5vh, 52px); padding: 0 16px; transition: transform .9s cubic-bezier(.7, 0, .2, 1), opacity .5s ease; }
+.gx-intro__mark { width: clamp(118px, 13vw, 176px); height: auto; overflow: visible; }
+.gx-intro__word { width: min(500px, 78vw); height: auto; overflow: visible; }
+
+/* stroke drawing: every path uses pathLength="1" */
+/* dash 1 + gap 1.1 offset 1.02: the undrawn path sits wholly in the gap, so no hairline at the caps */
+.gx-intro .gx-i-draw { stroke-dasharray: 1 1.1; stroke-dashoffset: 1.02; }
+.gx-intro .gx-i-ink  { stroke: var(--gi-ink); }
+.gx-intro .gx-i-hot  { stroke: var(--gi-hot); }
+.gx-intro .gx-i-cool { stroke: var(--gi-cool); }
+.gx-intro .gx-i-rule { stroke: var(--gi-rule); }
+.gx-intro .gx-i-grad { stroke: var(--gi-grad); }
+.gx-intro.is-play .gx-i-draw { animation: gx-intro-draw var(--t, .55s) cubic-bezier(.65, 0, .35, 1) var(--d, 0s) forwards; }
+@keyframes gx-intro-draw { to { stroke-dashoffset: 0; } }
+
+/* the accent bar under the emblem grows from the centre */
+.gx-intro__bar { fill: var(--gi-hot); transform-box: fill-box; transform-origin: 50% 50%; transform: scaleX(0); }
+.gx-intro.is-play .gx-intro__bar { animation: gx-intro-bar .55s cubic-bezier(.2, .8, .2, 1) 1.15s forwards; }
+@keyframes gx-intro-bar { to { transform: scaleX(1); } }
+
+/* the dot drops onto the "i", squashes and settles */
+.gx-intro__dot { fill: var(--gi-hot); opacity: 0; transform-box: fill-box; transform-origin: 50% 100%; }
+.gx-intro.is-play .gx-intro__dot { animation: gx-intro-dot .9s linear 2.35s forwards; }
+@keyframes gx-intro-dot {
+  0%   { opacity: 0; transform: translateY(-60px) scale(.9, 1.15); animation-timing-function: cubic-bezier(.55, 0, 1, .45); }
+  10%  { opacity: 1; }
+  42%  { transform: translateY(0) scale(1, 1); animation-timing-function: ease-out; }
+  50%  { transform: translateY(0) scale(1.45, .6); animation-timing-function: cubic-bezier(.2, .7, .4, 1); }
+  68%  { opacity: 1; transform: translateY(-14px) scale(.92, 1.1); animation-timing-function: cubic-bezier(.6, 0, 1, .6); }
+  84%  { transform: translateY(0) scale(1.15, .85); animation-timing-function: ease-out; }
+  100% { opacity: 1; transform: translateY(0) scale(1, 1); }
+}
+
+.gx-intro__tag {
+  margin: 0; color: var(--gi-soft); font-size: clamp(11px, 1.1vw, 13px); font-weight: 600;
+  letter-spacing: .32em; text-transform: uppercase; opacity: 0; transform: translateY(8px);
+}
+.gx-intro.is-play .gx-intro__tag { animation: gx-intro-rise .7s cubic-bezier(.2, .8, .2, 1) 2.7s forwards; }
+@keyframes gx-intro-rise { to { opacity: 1; transform: none; } }
+
+#gx-intro .gx-intro__skip {
+  position: absolute; right: clamp(16px, 2vw, 28px); bottom: clamp(16px, 3vh, 28px);
+  padding: 12px 20px; border: 1px solid var(--gi-rule); border-radius: 999px; background: transparent;
+  color: var(--gi-soft); font: 600 13px/1 'Urbanist', 'Open Sans', sans-serif !important; letter-spacing: .16em; text-transform: uppercase; box-shadow: none; min-height: 0;
+  cursor: pointer; opacity: 0; transition: color .3s, border-color .3s, background-color .3s;
+}
+#gx-intro.is-play .gx-intro__skip { animation: gx-intro-rise .5s ease .4s forwards; }
+#gx-intro .gx-intro__skip:hover, #gx-intro .gx-intro__skip:focus-visible { color: var(--gi-hot); border-color: var(--gi-hot); background: var(--gi-glow); }
+
+/* exit: content lifts and fades, then the whole sheet rises like a curtain */
+.gx-intro.is-leaving { transition: transform .85s cubic-bezier(.76, 0, .24, 1) .2s; transform: translateY(-100%); pointer-events: none; }
+.gx-intro.is-leaving .gx-intro__stage { transform: translateY(-40px) scale(.96); opacity: 0; }
+.gx-intro.is-leaving .gx-intro__skip { opacity: 0 !important; transition: opacity .2s; }
+.gx-intro.is-leaving.is-fast { transition-duration: .6s; transition-delay: 0s; }
+.gx-intro.is-leaving.is-fast .gx-intro__stage { transition-duration: .4s, .25s; }
+
+@media (prefers-reduced-motion: reduce) { .gx-intro { display: none !important; } }
+
+/* "AI" gradient: crimson -> magenta by day, magenta -> pink by night */
+.gx-intro .gi-s-crimson { stop-color: #4e684c; }
+.gx-intro .gi-s-magenta { stop-color: #83a281; }
+html[data-theme="night"] .gx-intro .gi-s-magenta { stop-color: #97b196; }
+html[data-theme="night"] .gx-intro .gi-s-pink { stop-color: #f3d8e1; }
