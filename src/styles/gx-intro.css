@@ -1,21 +1,21 @@
 /* ============================================================
    GLOCAL AI · INTRO SPLASH  (home page, #gx-intro)
-   Ported from https://aiglocal2.vercel.app/ and re-tinted to this site's sage / blush / cream palette on black.
+   Ported from https://aiglocal2.vercel.app/ and re-tinted to this site's Limed Ash / Tech Black / bone palette.
    Kept out of the build recolour pass (scripts/theme/recolor.mjs SKIP): the
    Day / Night values here are final.
    Emblem strokes draw in, the Glocal AI wordmark writes itself letter by
-   letter, a sage dot drops onto the "i", then the curtain lifts.
+   letter, an ash dot drops onto the "i", then the curtain lifts.
    Skipped under reduced motion.
    ============================================================ */
-.gx-intro { --gi-bg: #fefaf3; --gi-ink: #202020; --gi-hot: #83a281; --gi-cool: #4e684c; --gi-rule: rgba(32, 32, 32, .28); --gi-grad: url(#gx-intro-ai-day); --gi-soft: rgba(32, 32, 32, .8); --gi-glow: rgba(131, 162, 129, .12); }
-html[data-theme="night"] .gx-intro { --gi-bg: #000000; --gi-ink: #ffffff; --gi-hot: #97b196; --gi-cool: #b9d0b4; --gi-rule: rgba(250, 240, 243, .3); --gi-grad: url(#gx-intro-ai-night); --gi-soft: rgba(250, 240, 243, .78); --gi-glow: rgba(131, 162, 129, .26); }
+.gx-intro { --gi-bg: #eceae4; --gi-ink: #1D231D; --gi-hot: #727660; --gi-cool: #4a4c3e; --gi-rule: rgba(29, 35, 29, .28); --gi-grad: url(#gx-intro-ai-day); --gi-soft: rgba(29, 35, 29, .8); --gi-glow: rgba(114, 118, 96, .12); }
+html[data-theme="night"] .gx-intro { --gi-bg: #0D100D; --gi-ink: #ffffff; --gi-hot: #8f937e; --gi-cool: #a7aa93; --gi-rule: rgba(250, 240, 243, .3); --gi-grad: url(#gx-intro-ai-night); --gi-soft: rgba(250, 240, 243, .78); --gi-glow: rgba(114, 118, 96, .26); }
 
 /* Pre-paint cover so the header doesn't flash before the intro mounts (fails open after 2s). */
 html:not(.gx-intro-on):not(.gx-intro-off) body.home::before {
-  content: ""; position: fixed; inset: 0; z-index: 2147483000; background: #fefaf3;
+  content: ""; position: fixed; inset: 0; z-index: 2147483000; background: #eceae4;
   animation: gx-intro-failsafe 0s linear 2s forwards;
 }
-html[data-theme="night"]:not(.gx-intro-on):not(.gx-intro-off) body.home::before { background: #000000; }
+html[data-theme="night"]:not(.gx-intro-on):not(.gx-intro-off) body.home::before { background: #0D100D; }
 @keyframes gx-intro-failsafe { to { visibility: hidden; } }
 
 .gx-intro { display: none; }
@@ -88,7 +88,7 @@ html.gx-intro-on .gx-intro,
 @media (prefers-reduced-motion: reduce) { .gx-intro { display: none !important; } }
 
 /* "AI" gradient: crimson -> magenta by day, magenta -> pink by night */
-.gx-intro .gi-s-crimson { stop-color: #4e684c; }
-.gx-intro .gi-s-magenta { stop-color: #83a281; }
-html[data-theme="night"] .gx-intro .gi-s-magenta { stop-color: #97b196; }
-html[data-theme="night"] .gx-intro .gi-s-pink { stop-color: #f3d8e1; }
+.gx-intro .gi-s-crimson { stop-color: #4a4c3e; }
+.gx-intro .gi-s-magenta { stop-color: #727660; }
+html[data-theme="night"] .gx-intro .gi-s-magenta { stop-color: #8f937e; }
+html[data-theme="night"] .gx-intro .gi-s-pink { stop-color: #d9d8ca; }

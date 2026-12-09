@@ -15,7 +15,7 @@
       btns[i].setAttribute('title', night ? 'Day mode' : 'Night mode');
     }
     var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', night ? '#000000' : '#fefaf3');
+    if (meta) meta.setAttribute('content', night ? '#0D100D' : '#eceae4');
   }
   var timer;
   function apply(mode, animate) {
@@ -55,24 +55,22 @@
 
 // Glocal AI theme: legibility pass for accent text. The same accent colour can land on a light or
 // a dark surface and the build cannot know which, so here we look at the real background: light
-// sage / blush on a light surface deepens to deep sage, deep sage on a dark surface lifts to light
-// sage, and light text left on a solid sage surface (buttons painted through CSS variables the
+// ash on a light surface deepens to deep olive, deep olive on a dark surface lifts to light
+// ash, and light text left on a solid limed-ash surface (buttons painted through CSS variables the
 // build cannot pair with their text) turns black.
 // Runs again after every Day / Night switch, since surfaces change lightness between modes.
 (function () {
-  var DEEP = '#4e684c', LIFT = '#b8cfb3', ON_SAGE = '#0b0b0b';
+  var DEEP = '#4a4c3e', LIFT = '#a7aa93', ON_SAGE = '#0d100d';
   function rgb(s) { var m = s && s.match(/[\d.]+/g); return m ? m.map(Number) : null; }
   function lum(c) {
     var a = [c[0], c[1], c[2]].map(function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
     return 0.2126 * a[0] + 0.7152 * a[1] + 0.0722 * a[2];
   }
-  // Sage: green clearly above both red and blue (the cream / white / ink greys never are).
-  function isSage(c) { return c[1] > c[0] + 12 && c[1] > c[2] + 12; }
-  // Pale accents: light sage, or blush (red on top, blue above green).
-  function isGold(c) {
-    var r = c[0], g = c[1], b = c[2];
-    return (isSage(c) && lum(c) > 0.4) || (r > 235 && r - g > 12 && b > g);
-  }
+  // Limed ash: an olive, red and green level and both clearly above blue (the bone / white /
+  // tech-black greys never are).
+  function isSage(c) { return Math.abs(c[0] - c[1]) < 18 && Math.min(c[0], c[1]) > c[2] + 12; }
+  // Pale accents: light ash.
+  function isGold(c) { return isSage(c) && lum(c) > 0.33; }
   // Deep sage accent text.
   function isMagenta(c) { return isSage(c) && lum(c) < 0.25; }
   // A solid sage surface (a button or chip), light enough that light text on it is weak.
@@ -105,7 +103,7 @@
       for (var t = el.firstChild; t; t = t.nextSibling) if (t.nodeType === 3 && t.nodeValue.trim()) { hasText = true; break; }
       if (!hasText && el.tagName !== 'svg') continue;
       var cs = getComputedStyle(el), c = rgb(cs.color);
-      if (!c || cs.webkitTextFillColor === 'rgba(0, 0, 0, 0)') continue;
+      if (!c || cs.webkitTextFillColor === 'rgba(13, 16, 13, 0)') continue;
       var gold = isGold(c), mag = !gold && isMagenta(c), ink = !gold && !mag && lum(c) < 0.06;
       var light = !gold && !mag && !ink && lum(c) > 0.6;
       if (!gold && !mag && !ink && !light) continue;
@@ -115,7 +113,7 @@
       if (light) { if (isSageSurface(bg)) { el.style.setProperty('color', ON_SAGE, 'important'); el.dataset.lxGold = '1'; } continue; }
       // Ink that ended up on a solid dark accent surface (its light text was set by a descendant
       // rule the build could not pair with the surface): back to white.
-      if (ink) { if (Math.max(bg[0], bg[1], bg[2]) - Math.min(bg[0], bg[1], bg[2]) > 50 && lum(bg) < 0.12) { el.style.setProperty('color', '#fff', 'important'); el.dataset.lxGold = '1'; } continue; }
+      if (ink) { if (Math.max(bg[0], bg[1], bg[2]) - Math.min(bg[0], bg[1], bg[2]) > 18 && lum(bg) < 0.12) { el.style.setProperty('color', '#fff', 'important'); el.dataset.lxGold = '1'; } continue; }
       if (gold && isSageSurface(bg)) continue;   // pale accent on a sage button reads fine
       if (gold && lum(bg) > 0.6) { el.style.setProperty('color', DEEP, 'important'); el.dataset.lxGold = '1'; }
       else if (mag && lum(bg) < 0.06 && !isMagenta(bg)) { el.style.setProperty('color', LIFT, 'important'); el.dataset.lxGold = '1'; }
@@ -222,8 +220,8 @@
 
     // ---- palettes: left loop amber -> crimson at the crossing -> magenta / blush on the right
     var PAL = {
-      day: { ramp: [[184, 207, 179], [132, 162, 130], [90, 120, 88]], node: '#84a282', halo: 'rgba(132, 162, 130,', halA: 0.28, alpha: 0.85, comp: 'source-over' },
-      night: { ramp: [[246, 226, 233], [132, 162, 130], [184, 207, 179]], node: '#b8cfb3', halo: 'rgba(246,226,233,', halA: 0.55, alpha: 0.9, comp: 'lighter' }
+      day: { ramp: [[167, 170, 147], [114, 118, 96], [77, 80, 66]], node: '#727660', halo: 'rgba(114, 118, 96,', halA: 0.28, alpha: 0.85, comp: 'source-over' },
+      night: { ramp: [[227, 226, 214], [114, 118, 96], [167, 170, 147]], node: '#a7aa93', halo: 'rgba(227, 226, 214,', halA: 0.55, alpha: 0.9, comp: 'lighter' }
     };
     function ramp(p, t) {
       var a, b, u;
@@ -265,8 +263,8 @@
       ctx.globalCompositeOperation = P.comp;
       // soft glow at the crossing
       var g = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.min(S * 0.9, Math.min(W, H) / 2));
-      g.addColorStop(0, night ? 'rgba(131, 162, 129, 0.14)' : 'rgba(131, 162, 129, 0.06)');
-      g.addColorStop(1, 'rgba(131, 162, 129, 0)');
+      g.addColorStop(0, night ? 'rgba(114, 118, 96, 0.14)' : 'rgba(114, 118, 96, 0.06)');
+      g.addColorStop(1, 'rgba(114, 118, 96, 0)');
       ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
 
       // One pass: position every particle, then draw them batched by colour and brightness
@@ -657,7 +655,8 @@
    copy follows whichever card is in front. Pointer devices with hover only. */
 (function initDeckFocus() {
   var deck = document.querySelector('[data-gx-deck]');
-  if (!deck || !window.matchMedia || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+  // the carousel layout (data-deck-flow) has its own hover light instead of this focus view
+  if (!deck || deck.hasAttribute('data-deck-flow') || !window.matchMedia || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
   var cards = Array.prototype.slice.call(deck.querySelectorAll('.gx-deck-card'));
   var navItems = Array.prototype.slice.call(deck.querySelectorAll('[data-deck-go]'));
   var track = deck.querySelector('.gx-deck-track');

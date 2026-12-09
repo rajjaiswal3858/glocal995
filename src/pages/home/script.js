@@ -911,57 +911,80 @@ window._googlesitekit.contentEvents = {"postID":15878,"isReadableSinglePost":fal
       return clamp(-track.getBoundingClientRect().top / span, 0, 1);
     }
 
+    /* ---- carousel ("flow") layout: the front card faces the viewer in the middle; the cards before
+       it angle back to the left and the ones after it to the right, in 3D. Scrolling glides the row
+       along continuously; the hovered card tilts toward the pointer. */
+    var hover = { card: null, x: 0, y: 0 };       /* pointer position over the hovered card, -0.5..0.5 */
     function render(){
       queued = false;
       /* a short dwell at both ends so the first and last cards can be read */
       var s = clamp((progress() - 0.04) / 0.92, 0, 1) * STEPS;
       if(reduced()) s = Math.round(s);
-      var f = Math.min(Math.floor(s), STEPS), t = s - f;
-      if(f === STEPS) t = 0;
-      var promo = t <= LIFT ? 0 : easeInOut(clamp((t - LIFT) / (1 - LIFT) * 1.2, 0, 1));
+      var narrow = deck.offsetWidth < 620;
+      var GAP = narrow ? 0.8 : 0.56, DEPTH = narrow ? 120 : 170, TURN = narrow ? 26 : 30, SHR = 0.16;
 
       for(var k = 0; k < N; k++){
-        var card = cards[k], rel = (k - f + N) % N, tf, op = 1, z;
-        var word = card.querySelector('.gx-deck-word');
-        if(rel === 0 && t > 0){
-          /* the dropping card: lift + tilt, then fall out of the frame */
-          var fall = FALLS[k % FALLS.length], tx, ty, rot, sc;
-          if(t < LIFT){
-            var e1 = easeOut(t / LIFT);
-            tx = 0; ty = -0.05 * H * e1; rot = 2.5 * e1; sc = 1 + 0.01 * e1;
-          } else {
-            var u = (t - LIFT) / (1 - LIFT), e2 = u * u;
-            tx = fall[0] / 100 * W * e2; ty = -0.05 * H + 1.6 * H * e2; rot = 2.5 + (fall[1] - 2.5) * e2; sc = 1.01 + 0.01 * e2;
-          }
-          tf = 'translate3d(' + tx.toFixed(1) + 'px,' + ty.toFixed(1) + 'px,0) rotate(' + rot.toFixed(2) + 'deg) scale(' + sc.toFixed(4) + ')';
-          z = 300;
-          if(word){
-            var w = easeInOut(clamp(t / 0.6, 0, 1));
-            word.style.transform = 'translate(' + (14 * w).toFixed(1) + '%,' + (16 * w).toFixed(1) + '%) rotate(' + (26 * w).toFixed(1) + 'deg) scale(' + (1 + 2 * w).toFixed(3) + ') skewX(' + (-14 * w).toFixed(1) + 'deg)';
-          }
-        } else {
-          /* stacked cards ease one step forward as the front one falls */
-          var d = rel - (rel > 0 ? promo : 0), dd = Math.min(d, 2);
-          tf = 'translate3d(0,' + (-dd * PEEK).toFixed(1) + 'px,0) scale(' + (1 - dd * SHRINK).toFixed(4) + ')';
-          op = d <= 2 ? 1 : clamp(3 - d, 0, 1);
-          z = 100 - rel;
-          if(word && word.style.transform) word.style.transform = '';
-        }
-        card.style.transform = tf;
-        card.style.opacity = op;
-        card.style.zIndex = z;
+        var card = cards[k], d = k - s, a = Math.abs(d), sgn = d < 0 ? -1 : 1;
+        var near = Math.min(a, 1), far = Math.max(0, a - 1);
+        /* the first step does most of the move (out, back and turned); later steps tuck in behind */
+        var tx = sgn * (near * GAP + far * 0.16) * W;
+        var tz = -(near * DEPTH + far * 60);
+        var ry = sgn * near * TURN;                 /* outer edges come forward */
+        var sc = 1 - near * SHR - far * 0.05;
+        var rx = 0, hy = 0;
+        if(hover.card === card && !reduced()){ ry += hover.x * 10; rx = -hover.y * 8; hy = -6; }
+        card.style.transform = 'translate3d(' + tx.toFixed(1) + 'px,' + hy + 'px,' + tz.toFixed(1) + 'px) rotateY(' + ry.toFixed(2) + 'deg) rotateX(' + rx.toFixed(2) + 'deg) scale(' + sc.toFixed(4) + ')';
+        /* opaque while in view (dimmed by CSS) so cards never show through each other; the ones
+           beyond the neighbours fade out as they tuck in behind */
+        card.style.opacity = a <= 1 ? 1 : a < 1.6 ? 1 - (a - 1) / 0.6 : 0;
+        card.style.zIndex = 100 - Math.round(a * 10);
+        card.style.pointerEvents = a < 1.5 ? 'auto' : 'none';   /* the row's own plane ignores the pointer (theme.css) */
+        card.classList.toggle('is-side', a >= 0.5);
       }
 
-      var shown = (t > 0 && promo >= 0.5) ? (f + 1) % N : f;
+      var shown = clamp(Math.round(s), 0, N - 1);
       if(shown !== front) setFront(shown);
       deck.style.setProperty('--deck-p', (s / STEPS).toFixed(4));
       deck.classList.toggle('is-end', s >= STEPS - 0.02);
+    }
+    /* a side card brings itself to the front instead of following its link */
+    cards.forEach(function(c, i){
+      c.addEventListener('click', function(e){
+        if(i === front) return;
+        e.preventDefault();
+        if(navItems[i]) navItems[i].click();
+      });
+    });
+    /* light layer on every card: a soft wash, a lit rim and ripple rings, all centred on the pointer */
+    cards.forEach(function(c){
+      var l = document.createElement('span');
+      l.className = 'gx-deck-light'; l.setAttribute('aria-hidden', 'true');
+      l.innerHTML = '<i></i><i></i><i></i>';
+      c.appendChild(l);
+    });
+    /* hover light: the glow and ripples follow the pointer (--gx-mx / --gx-my), the card tilts */
+    if(window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches){
+      cards.forEach(function(c){
+        c.addEventListener('pointermove', function(e){
+          var r = c.getBoundingClientRect();
+          var px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
+          c.style.setProperty('--gx-mx', (px * 100).toFixed(1) + '%');
+          c.style.setProperty('--gx-my', (py * 100).toFixed(1) + '%');
+          hover.card = c; hover.x = clamp(px - 0.5, -0.5, 0.5); hover.y = clamp(py - 0.5, -0.5, 0.5);
+          c.classList.add('is-lit');
+          request();
+        });
+        c.addEventListener('pointerleave', function(){
+          c.classList.remove('is-lit');
+          if(hover.card === c){ hover.card = null; request(); }
+        });
+      });
     }
     function request(){ if(!queued){ queued = true; requestAnimationFrame(render); } }
 
     deck.style.setProperty('--deck-steps', STEPS);
     deck.classList.add('is-ready');
-    cards.forEach(function(c){ c.style.transition = 'none'; });
+    deck.classList.add('gx-deck--flow');   /* carousel layout; theme.css styles it, theme.js skips the old focus view */
     measure();
     render();
     window.addEventListener('scroll', request, { passive: true });
