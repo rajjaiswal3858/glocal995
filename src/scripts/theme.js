@@ -15,7 +15,7 @@
       btns[i].setAttribute('title', night ? 'Day mode' : 'Night mode');
     }
     var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', night ? '#0D100D' : '#eceae4');
+    if (meta) meta.setAttribute('content', night ? '#0F100D' : '#e9ebe5');
   }
   var timer;
   function apply(mode, animate) {
@@ -60,7 +60,7 @@
 // build cannot pair with their text) turns black.
 // Runs again after every Day / Night switch, since surfaces change lightness between modes.
 (function () {
-  var DEEP = '#4a4c3e', LIFT = '#a7aa93', ON_SAGE = '#0d100d';
+  var DEEP = '#567426', LIFT = '#c5f27e', ON_SAGE = '#0f100d';
   function rgb(s) { var m = s && s.match(/[\d.]+/g); return m ? m.map(Number) : null; }
   function lum(c) {
     var a = [c[0], c[1], c[2]].map(function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
@@ -103,7 +103,7 @@
       for (var t = el.firstChild; t; t = t.nextSibling) if (t.nodeType === 3 && t.nodeValue.trim()) { hasText = true; break; }
       if (!hasText && el.tagName !== 'svg') continue;
       var cs = getComputedStyle(el), c = rgb(cs.color);
-      if (!c || cs.webkitTextFillColor === 'rgba(13, 16, 13, 0)') continue;
+      if (!c || cs.webkitTextFillColor === 'rgba(15, 16, 13, 0)') continue;
       var gold = isGold(c), mag = !gold && isMagenta(c), ink = !gold && !mag && lum(c) < 0.06;
       var light = !gold && !mag && !ink && lum(c) > 0.6;
       if (!gold && !mag && !ink && !light) continue;
@@ -220,8 +220,8 @@
 
     // ---- palettes: left loop amber -> crimson at the crossing -> magenta / blush on the right
     var PAL = {
-      day: { ramp: [[167, 170, 147], [114, 118, 96], [77, 80, 66]], node: '#727660', halo: 'rgba(114, 118, 96,', halA: 0.28, alpha: 0.85, comp: 'source-over' },
-      night: { ramp: [[227, 226, 214], [114, 118, 96], [167, 170, 147]], node: '#a7aa93', halo: 'rgba(227, 226, 214,', halA: 0.55, alpha: 0.9, comp: 'lighter' }
+      day: { ramp: [[197, 242, 126], [162, 234, 46], [93, 126, 41]], node: '#A2EA2E', halo: 'rgba(162, 234, 46,', halA: 0.28, alpha: 0.85, comp: 'source-over' },
+      night: { ramp: [[231, 240, 217], [162, 234, 46], [197, 242, 126]], node: '#c5f27e', halo: 'rgba(231, 240, 217,', halA: 0.55, alpha: 0.9, comp: 'lighter' }
     };
     function ramp(p, t) {
       var a, b, u;
@@ -263,8 +263,8 @@
       ctx.globalCompositeOperation = P.comp;
       // soft glow at the crossing
       var g = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.min(S * 0.9, Math.min(W, H) / 2));
-      g.addColorStop(0, night ? 'rgba(114, 118, 96, 0.14)' : 'rgba(114, 118, 96, 0.06)');
-      g.addColorStop(1, 'rgba(114, 118, 96, 0)');
+      g.addColorStop(0, night ? 'rgba(162, 234, 46, 0.14)' : 'rgba(162, 234, 46, 0.06)');
+      g.addColorStop(1, 'rgba(162, 234, 46, 0)');
       ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
 
       // One pass: position every particle, then draw them batched by colour and brightness

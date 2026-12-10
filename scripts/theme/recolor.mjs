@@ -7,7 +7,7 @@
 // mode; when the two differ the colour is replaced by a custom property (var(--gxN)) whose Day and
 // Night values live in /styles/glocal-palette.css, switched by <html data-theme="day|night">.
 //
-// v4 "luxury" palette: Limed Ash #727660 on Tech Black #0D100D, with a bone paper #ECEAE4.
+// v5 palette: Lime #A2EA2E on Black #0F100D, with an off-white paper #EEF0EA by day.
 //
 //   Night  (default, Tech Black) dark surfaces -> tech black, light surfaces -> raised green-black
 //          panels, buttons -> limed ash with black text, pale tints -> a dark ash wash;
@@ -21,7 +21,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
-const INK = '#0d100d';          // text placed on solid limed-ash surfaces (Tech Black)
+const INK = '#0f100d';          // text placed on solid lime surfaces (black)
 const SKIP = /(^|[\\/])(theme\.css|theme\.js|glocal-palette\.css|gx-intro\.css)$/;
 
 // ---------------------------------------------------------------- colour maths
@@ -68,14 +68,14 @@ const isRed = ({ h, s, c }) => c > 0.25 && s > 0.45 && (h < 12 || h > 340);   //
 const isAccent = ({ c, l }) => c >= 0.12 && l > 0.18;
 
 // Hue / saturation families (lightness is derived from each original colour)
-// v4 palette: Limed Ash #727660, Tech Black #0D100D, bone #ECEAE4, mist #E3E2D6.
+// v5 palette: Lime #A2EA2E, Black #0F100D, off-white #EEF0EA, pale lime #E7F5CF.
 // (The helper names below keep their v3 roles: sage = the accent, cream = the paper, ...)
 const H = {
-  sage: 71,        // #727660 limed ash (buttons, accents)
-  sageLight: 66,   // #A7AA93 light ash (accent text and edges at night, pale tints by day)
-  blush: 58,       // #E3E2D6 mist (pale highlight panels, bright accent text at night)
-  cream: 45,       // #ECEAE4 bone paper (Day ground, Night body text)
-  ink: 120,        // #0D100D tech black: the faint green in every near-black and grey
+  sage: 83,        // #A2EA2E lime (buttons, accents)
+  sageLight: 83,   // #C5F27E light lime (accent text and edges at night, pale tints by day)
+  blush: 80,       // #E7F5CF pale lime (highlight panels, bright accent text at night)
+  cream: 80,       // #EEF0EA off-white paper (Day ground, Night body text)
+  ink: 83,         // #0F100D black: the faintest lime cast in every near-black and grey
 };
 
 /**
@@ -91,10 +91,11 @@ const tools = p => {
   return {
     out,
     R: v => ({ value: v, lime: false }),
-    sage: (L, s = 0.1, a, hex) => out(H.sage, Math.min(s, 0.1), L, a, hex),
-    sageLt: (L, s = 0.12, a, hex) => out(H.sageLight, Math.min(s, 0.13), L, a, hex),
-    blush: (L, s = 0.14, a, hex) => out(H.blush, Math.min(s, 0.14), L, a, hex),
-    cream: (L, s = 0.16, a, hex) => out(H.cream, Math.min(s, 0.18), L, a, hex),
+    // accent saturation: vivid lime for mid tones, a muted lime wash for dark panels
+    sage: (L, s = 0.1, a, hex) => out(H.sage, Math.min(1, s * (L < 0.25 ? 3 : 8.2)), L, a, hex),
+    sageLt: (L, s = 0.12, a, hex) => out(H.sageLight, Math.min(1, s * 6.5), L, a, hex),
+    blush: (L, s = 0.14, a, hex) => out(H.blush, Math.min(s * 5, 0.7), L, a, hex),
+    cream: (L, s = 0.16, a, hex) => out(H.cream, Math.min(s, 0.12), L, a, hex),
     // near-neutral: darks lean to tech black's green, lights to limed ash's olive
     grey: (L, s = 0.03, a, hex) => out(L < 0.2 ? H.ink : H.sage, Math.min(1, s * (L < 0.2 ? 2 : 1.4)), L, a, hex),
   };
@@ -129,12 +130,12 @@ function mapDay(p, hsl, role) {
       if (l > 0.8) return R(blush(0.87));
       if (l < 0.4) return R(sageLt(0.8 - l * 0.1));
       const a = p.a >= 0.85 ? p.a : p.a * 0.3;
-      return R(sage(0.42, 0.1, a, false));
+      return R(sage(0.55, 0.1, a, false));
     }
     case 'bg': {
       if (accent && l > 0.8) return R(blush(0.87));
       if (accent && l < 0.42) return R(sageLt(0.78 - l * 0.1));
-      if (accent) return { value: sage(0.42 + (l - 0.5) * 0.06), lime: p.a >= 0.85 };
+      if (accent) return { value: sage(0.55 + (l - 0.5) * 0.06), lime: p.a >= 0.85 };
       if (l < 0.5) return R(cream(0.86 + Math.min(l, 0.2) * 0.2, 0.12));
       return R(cream(Math.min(0.93, 0.905 + (l - 0.5) * 0.05), 0.16));
     }
@@ -181,13 +182,13 @@ function mapNight(p, hsl, role) {
       if (l > 0.8) return R(sage(0.14, 0.08));
       if (l < 0.4) return R(grey(0.06 + l * 0.2, 0.05));
       const a = p.a >= 0.85 ? p.a : p.a * 0.3;
-      return R(sage(0.42, 0.1, a, false));
+      return R(sage(0.55, 0.1, a, false));
     }
     case 'bg': {
       if (accent && l > 0.8) return R(sage(0.14, 0.08));
       if (accent && l < 0.25) return R(grey(0.07 + l * 0.25, 0.05));
       if (accent && l < 0.42) return R(sage(0.16, 0.09));
-      if (accent) return { value: sage(0.42 + (l - 0.5) * 0.06), lime: p.a >= 0.85 };
+      if (accent) return { value: sage(0.55 + (l - 0.5) * 0.06), lime: p.a >= 0.85 };
       if (l >= 0.5) return R(grey(0.085 + (l - 0.5) * 0.08, 0.05));
       return R(grey(0.057 + l * 0.3, 0.05));
     }
