@@ -7,15 +7,15 @@
    letter, an ash dot drops onto the "i", then the curtain lifts.
    Skipped under reduced motion.
    ============================================================ */
-.gx-intro { --gi-bg: #e9ebe5; --gi-ink: #21231D; --gi-hot: #A2EA2E; --gi-cool: #567426; --gi-rule: rgba(33, 35, 29, .28); --gi-grad: url(#gx-intro-ai-day); --gi-soft: rgba(33, 35, 29, .8); --gi-glow: rgba(162, 234, 46, .12); }
-html[data-theme="night"] .gx-intro { --gi-bg: #0F100D; --gi-ink: #ffffff; --gi-hot: #b6ef5c; --gi-cool: #c5f27e; --gi-rule: rgba(250, 240, 243, .3); --gi-grad: url(#gx-intro-ai-night); --gi-soft: rgba(250, 240, 243, .78); --gi-glow: rgba(162, 234, 46, .26); }
+.gx-intro { --gi-bg: #ff007f; --gi-ink: #1A2026; --gi-hot: #FF007F; --gi-cool: #FF007F; --gi-rule: rgba(26, 32, 38, .28); --gi-grad: url(#gx-intro-ai-day); --gi-soft: rgba(26, 32, 38, .8); --gi-glow: rgba(255, 0, 127, .12); }
+html[data-theme="night"] .gx-intro { --gi-bg: #030405; --gi-ink: #ffffff; --gi-hot: #FF007F; --gi-cool: #ff007f; --gi-rule: rgba(242, 245, 248, .3); --gi-grad: url(#gx-intro-ai-night); --gi-soft: rgba(242, 245, 248, .78); --gi-glow: rgba(255, 0, 127, .26); }
 
 /* Pre-paint cover so the header doesn't flash before the intro mounts (fails open after 2s). */
 html:not(.gx-intro-on):not(.gx-intro-off) body.home::before {
-  content: ""; position: fixed; inset: 0; z-index: 2147483000; background: #e9ebe5;
+  content: ""; position: fixed; inset: 0; z-index: 2147483000; background: #ff007f;
   animation: gx-intro-failsafe 0s linear 2s forwards;
 }
-html[data-theme="night"]:not(.gx-intro-on):not(.gx-intro-off) body.home::before { background: #0F100D; }
+html[data-theme="night"]:not(.gx-intro-on):not(.gx-intro-off) body.home::before { background: #030405; }
 @keyframes gx-intro-failsafe { to { visibility: hidden; } }
 
 .gx-intro { display: none; }
@@ -88,7 +88,7 @@ html.gx-intro-on .gx-intro,
 @media (prefers-reduced-motion: reduce) { .gx-intro { display: none !important; } }
 
 /* "AI" gradient: crimson -> magenta by day, magenta -> pink by night */
-.gx-intro .gi-s-crimson { stop-color: #567426; }
-.gx-intro .gi-s-magenta { stop-color: #A2EA2E; }
-html[data-theme="night"] .gx-intro .gi-s-magenta { stop-color: #b6ef5c; }
-html[data-theme="night"] .gx-intro .gi-s-pink { stop-color: #e1f1c8; }
+.gx-intro .gi-s-crimson { stop-color: #FF007F; }
+.gx-intro .gi-s-magenta { stop-color: #FF007F; }
+html[data-theme="night"] .gx-intro .gi-s-magenta { stop-color: #FF007F; }
+html[data-theme="night"] .gx-intro .gi-s-pink { stop-color: #f6f8fa; }

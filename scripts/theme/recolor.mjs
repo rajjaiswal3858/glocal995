@@ -7,21 +7,18 @@
 // mode; when the two differ the colour is replaced by a custom property (var(--gxN)) whose Day and
 // Night values live in /styles/glocal-palette.css, switched by <html data-theme="day|night">.
 //
-// v5 palette: Lime #A2EA2E on Black #0F100D, with an off-white paper #EEF0EA by day.
+// v8 palette: Stage Black #030405 (60%), Neon Pink #FF007F (30%), Amplifier Blue #0096FF (10%).
+// The site is locked to Night; the Day values are still generated but not shown.
 //
-//   Night  (default, Tech Black) dark surfaces -> tech black, light surfaces -> raised green-black
-//          panels, buttons -> limed ash with black text, pale tints -> a dark ash wash;
-//          neutral text -> bone, accent text -> light ash (mist for the palest accents)
-//   Day    every neutral surface -> bone paper (the darker the original, the deeper the bone),
-//          neutral text -> tech-black ink, scrims -> bone veils; buttons -> limed ash with black
-//          text, pale accent panels -> mist, dark accent panels -> pale ash,
-//          accent text -> deep olive
+//   Night  dark surfaces -> stage black, light surfaces -> navy-black panels, buttons -> neon pink
+//          with white text, pale tints -> a navy wash, hairlines -> amplifier-blue lines, glows ->
+//          neon pink; neutral text -> cool white, muted text -> cool grey, accent text -> neon pink
 //
 // Only colour values change; no selector, property or layout value is touched.
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
-const INK = '#0f100d';          // text placed on solid lime surfaces (black)
+const INK = '#FFFFFF';          // text placed on solid neon-pink surfaces (white)
 const SKIP = /(^|[\\/])(theme\.css|theme\.js|glocal-palette\.css|gx-intro\.css)$/;
 
 // ---------------------------------------------------------------- colour maths
@@ -68,14 +65,14 @@ const isRed = ({ h, s, c }) => c > 0.25 && s > 0.45 && (h < 12 || h > 340);   //
 const isAccent = ({ c, l }) => c >= 0.12 && l > 0.18;
 
 // Hue / saturation families (lightness is derived from each original colour)
-// v5 palette: Lime #A2EA2E, Black #0F100D, off-white #EEF0EA, pale lime #E7F5CF.
+// v8 palette: Stage Black #030405, Neon Pink #FF007F, Amplifier Blue #0096FF.
 // (The helper names below keep their v3 roles: sage = the accent, cream = the paper, ...)
 const H = {
-  sage: 83,        // #A2EA2E lime (buttons, accents)
-  sageLight: 83,   // #C5F27E light lime (accent text and edges at night, pale tints by day)
-  blush: 80,       // #E7F5CF pale lime (highlight panels, bright accent text at night)
-  cream: 80,       // #EEF0EA off-white paper (Day ground, Night body text)
-  ink: 83,         // #0F100D black: the faintest lime cast in every near-black and grey
+  sage: 330,       // #FF007F neon pink (buttons, accents, glows); dark calls -> navy-black washes
+  sageLight: 330,  // #FF1A8C neon pink, a touch lighter for text
+  blush: 212,      // white (bright accent text)
+  cream: 212,      // cool white body text
+  ink: 212,        // #030405 stage black: a cool cast in every near-black and grey
 };
 
 /**
@@ -91,11 +88,11 @@ const tools = p => {
   return {
     out,
     R: v => ({ value: v, lime: false }),
-    // accent saturation: vivid lime for mid tones, a muted lime wash for dark panels
-    sage: (L, s = 0.1, a, hex) => out(H.sage, Math.min(1, s * (L < 0.25 ? 3 : 8.2)), L, a, hex),
-    sageLt: (L, s = 0.12, a, hex) => out(H.sageLight, Math.min(1, s * 6.5), L, a, hex),
-    blush: (L, s = 0.14, a, hex) => out(H.blush, Math.min(s * 5, 0.7), L, a, hex),
-    cream: (L, s = 0.16, a, hex) => out(H.cream, Math.min(s, 0.12), L, a, hex),
+    // light calls -> pink #EFCAD0 (hsl 351 .55); dark calls (L < .3) -> plum #3F2537 (hsl 318 .26)
+    sage: (L, s = 0.1, a, hex) => L < 0.3 ? out(212, 0.45, L * 0.7, a, hex) : out(H.sage, 1, 0.5, a, hex),
+    sageLt: (L, s = 0.12, a, hex) => out(H.sageLight, 1, 0.55, a, hex),
+    blush: (L, s = 0.14, a, hex) => out(H.blush, 0.3, Math.max(L, 0.96), a, hex),
+    cream: (L, s = 0.16, a, hex) => out(H.cream, Math.min(s, 0.2), L, a, hex),
     // near-neutral: darks lean to tech black's green, lights to limed ash's olive
     grey: (L, s = 0.03, a, hex) => out(L < 0.2 ? H.ink : H.sage, Math.min(1, s * (L < 0.2 ? 2 : 1.4)), L, a, hex),
   };
@@ -111,7 +108,7 @@ function mapDay(p, hsl, role) {
   const accent = isAccent(hsl);
 
   if (role === 'shadow') {
-    if (accent) return R(sage(0.45, 0.2, p.a * 0.3, false));
+    if (accent) return R(sage(0.3, 0.2, p.a * 0.3, false));
     return R(grey(0.1, 0.05, p.a * 0.35, false));
   }
 
@@ -127,26 +124,26 @@ function mapDay(p, hsl, role) {
   switch (role) {
     case 'grad': {
       if (!accent) return mapDay(p, hsl, 'bg');
-      if (l > 0.8) return R(blush(0.87));
+      if (l > 0.8) return R(blush(0.8));
       if (l < 0.4) return R(sageLt(0.8 - l * 0.1));
       const a = p.a >= 0.85 ? p.a : p.a * 0.3;
-      return R(sage(0.55, 0.1, a, false));
+      return R(sage(0.22, 0.1, a, false));
     }
     case 'bg': {
-      if (accent && l > 0.8) return R(blush(0.87));
+      if (accent && l > 0.8) return R(blush(0.8));
       if (accent && l < 0.42) return R(sageLt(0.78 - l * 0.1));
-      if (accent) return { value: sage(0.55 + (l - 0.5) * 0.06), lime: p.a >= 0.85 };
-      if (l < 0.5) return R(cream(0.86 + Math.min(l, 0.2) * 0.2, 0.12));
-      return R(cream(Math.min(0.93, 0.905 + (l - 0.5) * 0.05), 0.16));
+      if (accent) return { value: sage(0.19 + (l - 0.5) * 0.04), lime: p.a >= 0.85 };
+      if (l < 0.5) return R(cream(0.8 + Math.min(l, 0.2) * 0.2, 0.25));        // dark sections -> deeper vanilla
+      return R(cream(Math.min(0.89, 0.845 + (l - 0.5) * 0.05), 0.25));          // page -> cream vanilla
     }
     case 'border': {
-      if (accent) return R(sage(clamp(0.46 + (l - 0.45) * 0.2, 0.4, 0.56), 0.1));
+      if (accent) return R(sage(clamp(0.28 + (l - 0.45) * 0.2, 0.22, 0.38), 0.1));
       if (l < 0.5) return R(grey(0.76 - l * 0.15, 0.05));
       return R(grey(0.78 + (l - 0.86) * 0.5, 0.05));
     }
     default: { // text
-      if (accent && l < 0.4) return R(sage(0.24, 0.12));
-      if (accent) return R(sage(0.3, 0.12));
+      if (accent && l < 0.4) return R(sage(0.2, 0.12));
+      if (accent) return R(sage(0.26, 0.12));
       if (l < 0.45) return R(grey(0.07 + l * 0.4, 0.05));
       if (l < 0.6) return R(grey(0.4, 0.04));
       return R(grey(0.08 + (1 - l) * 0.95, 0.05));
@@ -159,11 +156,14 @@ function mapDay(p, hsl, role) {
 // accent text -> light sage (blush for the palest accents).
 function mapNight(p, hsl, role) {
   const { l } = hsl;
-  const { R, sage, sageLt, blush, cream, grey } = tools(p);
+  const { R, sage, sageLt, blush, cream, grey, out } = tools(p);
+  // the cool structure colours: light -> cool grey (muted text), mid -> amplifier-blue lines
+  // (borders), dark -> navy-black panels (cards)
+  const plum = (L, a, hex) => L >= 0.6 ? out(212, 0.25, L, a, hex) : L >= 0.2 ? out(206, 0.7, L, a, hex) : out(212, 0.45, L * 0.8, a, hex);
   const accent = isAccent(hsl);
 
   if (role === 'shadow') {
-    if (accent) return R(sage(0.5, 0.2, p.a * 0.4, false));
+    if (accent) return R(sage(0.8, 0.2, p.a * 0.4, false));
     return R(grey(Math.min(l, 0.02), 0, Math.min(1, p.a * 0.95), false));
   }
 
@@ -171,38 +171,41 @@ function mapNight(p, hsl, role) {
   // veils and dark hairlines faint light ones.
   if (!accent && p.a < 0.9 && role !== 'text' && role !== 'var') {
     if ((role === 'bg' || role === 'grad') && l < 0.3 && hsl.c > 0.02) return R(grey(0.05 + l * 0.2, 0.05));
-    if ((role === 'bg' || role === 'grad') && l >= 0.5 && p.a >= 0.5) return R(grey(0.09 + (l - 0.5) * 0.12, 0.05, p.a, false));
-    if (role === 'border' && l < 0.5) return R(cream(0.9, 0.12, p.a * 0.9, false));
+    if ((role === 'bg' || role === 'grad') && l >= 0.5 && p.a >= 0.5) return R(plum(0.12 + (l - 0.5) * 0.1, p.a, false));
+    if (role === 'border' && l < 0.5) return R(plum(0.45, p.a * 0.9, false));
     return R(p.orig);
   }
 
   switch (role) {
     case 'grad': {
       if (!accent) return mapNight(p, hsl, 'bg');
-      if (l > 0.8) return R(sage(0.14, 0.08));
+      if (l > 0.8) return R(plum(0.196));
       if (l < 0.4) return R(grey(0.06 + l * 0.2, 0.05));
       const a = p.a >= 0.85 ? p.a : p.a * 0.3;
-      return R(sage(0.55, 0.1, a, false));
+      return R(sage(0.865, 0.1, a, false));
     }
     case 'bg': {
-      if (accent && l > 0.8) return R(sage(0.14, 0.08));
-      if (accent && l < 0.25) return R(grey(0.07 + l * 0.25, 0.05));
-      if (accent && l < 0.42) return R(sage(0.16, 0.09));
-      if (accent) return { value: sage(0.55 + (l - 0.5) * 0.06), lime: p.a >= 0.85 };
-      if (l >= 0.5) return R(grey(0.085 + (l - 0.5) * 0.08, 0.05));
-      return R(grey(0.057 + l * 0.3, 0.05));
+      if (accent && l > 0.8) return R(plum(0.196));                              // pale tints -> plum panels
+      if (accent && l < 0.25) return R(plum(0.1 + l * 0.2));
+      if (accent && l < 0.42) return R(plum(0.196));
+      if (accent) return { value: sage(0.865 + (l - 0.5) * 0.02), lime: p.a >= 0.85 };
+      if (l >= 0.5) return R(plum(0.115 + (l - 0.5) * 0.06));                 // light cards -> plum cards
+      if (l >= 0.25) return R(plum(0.08 + (l - 0.25) * 0.12));               // mid greys -> deep plum
+      return R(grey(0.016 + l * 0.3, 0.05));                                    // dark sections -> stage black
     }
     case 'border': {
-      if (accent) return R(sage(0.5, 0.1));
-      if (l >= 0.5) return R(grey(l > 0.97 ? 0.6 : 0.2 + (l - 0.5) * 0.2, 0.04));
-      return R(grey(0.15 + l * 0.3, 0.04));
+      if (accent) return R(sage(0.72, 0.1));
+      if (l >= 0.5) return R(plum(l > 0.97 ? 0.36 : 0.22 + (l - 0.5) * 0.12));  // hairlines -> plum
+      return R(plum(0.2 + l * 0.2));
     }
     default: { // text
-      if (accent && l > 0.8) return R(blush(0.88));
-      if (accent && l < 0.4) return R(sageLt(0.66));
-      if (accent) return R(sageLt(0.7));
+      if (accent && p.a < 0.9) return R(cream(0.9, 0.1, p.a, false));            // muted accent copy -> cool white
+      if (accent && l > 0.8) return R(blush(0.97));
+      if (accent && l < 0.4) return R(sageLt(0.865));
+      if (accent) return R(sageLt(0.865));
+      if (l < 0.2) return R(blush(0.97));                                       // headings -> white
       if (l < 0.45) return R(cream(0.92 - l * 0.3, 0.16));
-      if (l < 0.6) return R(cream(0.66, 0.06));
+      if (l < 0.6) return R(plum(0.72));                                        // muted text -> light plum
       return R(cream(0.6 + (l - 0.6) * 0.8, 0.08));
     }
   }
