@@ -15,7 +15,7 @@
       btns[i].setAttribute('title', night ? 'Day mode' : 'Night mode');
     }
     var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', night ? '#030405' : '#f6f8fa');
+    if (meta) meta.setAttribute('content', night ? '#030405' : '#fafafa');
   }
   var timer;
   function apply(mode, animate) {
@@ -53,12 +53,12 @@
   sync();
 })();
 
+// Glocal AI theme: legibility pass. The build cannot always pair a colour with the surface it lands
 // on, so here we look at the real background: light text left on a light surface (lum > .4) turns
-// stage black, and dark text left on a black surface lifts to neon pink. White on neon pink stays.
-// other light surface turns plum, and dark text (plum, black) left on a black surface lifts to pink.
+// stage black, and dark text left on a black surface lifts to aqua. Charcoal on aqua stays.
 // Runs again after every theme change.
 (function () {
-  var PLUM = '#030405', PINK = '#FF007F';   // dark text for light grounds, neon pink for dark ones
+  var PLUM = '#030405', PINK = '#68CFEB';   // dark text for light grounds, aqua for dark ones
   function rgb(s) { var m = s && s.match(/[\d.]+/g); return m ? m.map(Number) : null; }
   function lum(c) {
     var a = [c[0], c[1], c[2]].map(function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
@@ -202,8 +202,8 @@
 
     // ---- palettes: left loop amber -> crimson at the crossing -> magenta / blush on the right
     var PAL = {
-      day: { ramp: [[255, 0, 127], [255, 0, 127], [255, 0, 127]], node: '#FF007F', halo: 'rgba(255, 0, 127,', halA: 0.28, alpha: 0.85, comp: 'source-over' },
-      night: { ramp: [[246, 248, 250], [255, 0, 127], [0, 150, 255]], node: '#ff007f', halo: 'rgba(246, 248, 250,', halA: 0.55, alpha: 0.9, comp: 'lighter' }
+      day: { ramp: [[104, 207, 235], [104, 207, 235], [104, 207, 235]], node: '#68CFEB', halo: 'rgba(104, 207, 235,', halA: 0.28, alpha: 0.85, comp: 'source-over' },
+      night: { ramp: [[250, 250, 250], [104, 207, 235], [48, 120, 148]], node: '#68cfeb', halo: 'rgba(250, 250, 250,', halA: 0.55, alpha: 0.9, comp: 'lighter' }
     };
     function ramp(p, t) {
       var a, b, u;
@@ -245,8 +245,8 @@
       ctx.globalCompositeOperation = P.comp;
       // soft glow at the crossing
       var g = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.min(S * 0.9, Math.min(W, H) / 2));
-      g.addColorStop(0, night ? 'rgba(255, 0, 127, 0.14)' : 'rgba(255, 0, 127, 0.06)');
-      g.addColorStop(1, 'rgba(255, 0, 127, 0)');
+      g.addColorStop(0, night ? 'rgba(104, 207, 235, 0.14)' : 'rgba(104, 207, 235, 0.06)');
+      g.addColorStop(1, 'rgba(104, 207, 235, 0)');
       ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
 
       // One pass: position every particle, then draw them batched by colour and brightness

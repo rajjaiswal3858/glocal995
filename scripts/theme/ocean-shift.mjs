@@ -1,16 +1,18 @@
 // One-off palette shift (run once per file: it is not idempotent):
-// Pink / Blush / Plum (v7) -> Stage Black #030405, Neon Pink #FF007F, Amplifier Blue #0096FF (v8).
+// Neon Pink / Amplifier Blue on Stage Black (v8) -> Aqua #68CFEB, Ocean Blue #1F4B5D,
+// Soft White #FAFAFA and Charcoal #1F1E19 on the same Stage Black #030405 ground (v9).
 //
-//   node scripts/theme/neon-shift.mjs <file>...
+//   node scripts/theme/ocean-shift.mjs <file>...
 //
 // Rewrites every colour literal in the given text files (hex, %23hex in data URIs, rgb()/rgba(),
 // bare "r, g, b" triplets inside rgba( or [ ]) by role:
-//   pink #EFCAD0 family (buttons, accents, glows)        -> neon pink
-//   blush #FFF1F3 family (headlines, bright highlights)  -> white
-//   light plum (stars, muted accents)                    -> amplifier blue
-//   plum #3F2537: translucent (hazes, glows)             -> amplifier blue
-//                 solid (panels, chips)                  -> deep navy
-//   plum-tinted blacks and greys                         -> stage black / cool greys
+//   neon pink (calls to action, highlights, hero light)      -> aqua
+//   amplifier blue: solid (secondary buttons)                -> ocean blue
+//                   translucent (hazes, edges, glows)        -> a lifted ocean blue that reads on black
+//   pale blue light                                          -> pale aqua
+//   cool whites                                              -> soft white
+//   navy panels and cool greys                               -> charcoal and warm greys
+//   stage black                                              -> unchanged
 import fs from 'node:fs/promises';
 
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
@@ -27,26 +29,29 @@ function hslToRgb(h, s, l) {
   return [r + m, g + m, b + m].map(v => Math.round(clamp(v, 0, 1) * 255));
 }
 
-export const PINK = [255, 0, 127];     // #FF007F neon pink
-export const BLUE = [0, 150, 255];     // #0096FF amplifier blue
-export const BLACK = [3, 4, 5];        // #030405 stage black
-const COOL = 212;                      // hue of the cool neutrals (greys, navy)
+export const AQUA = [104, 207, 235];      // #68CFEB
+export const OCEAN = [31, 75, 93];        // #1F4B5D
+export const OCEAN_GLOW = [48, 120, 148]; // #307894: ocean blue lifted so translucent washes show on black
+export const PALE_AQUA = [178, 232, 246]; // #B2E8F6
+export const SOFT = [250, 250, 250];      // #FAFAFA
+export const CHARCOAL = [31, 30, 25];     // #1F1E19
 
 /** [r,g,b] 0-255 (+ alpha 0-1) -> [r,g,b] 0-255 */
 export function shift([r, g, b], alpha = 1) {
   const hsl = rgbToHsl(r / 255, g / 255, b / 255);
-  if (hsl.s === 0) return [r, g, b];
   const { h, s, l } = hsl;
-  const warm = h >= 280 || h < 20;                      // the pink / plum family
-  if (!warm) return [r, g, b];
-  if (l >= 0.92) return hslToRgb(COOL, 0.3, Math.max(l, 0.96));          // blush -> white
-  if (s >= 0.3 && l >= 0.6) return PINK.slice();                        // pink family -> neon pink
-  if (l >= 0.4 && s >= 0.15) return BLUE.slice();                        // light plum -> blue
-  if (l >= 0.75) return hslToRgb(COOL, 0.15, l);                         // pale tints -> cool white
-  if (s >= 0.2 && l >= 0.15) return alpha < 0.95 ? BLUE.slice()          // plum glow -> blue
-    : hslToRgb(COOL, 0.6, 0.13);                                         // plum panel -> deep navy
-  if (l < 0.12) return l < 0.07 ? BLACK.slice() : hslToRgb(COOL, 0.25, l - 0.03);   // blacks
-  return hslToRgb(COOL, Math.min(0.3, s + 0.1), l);                      // greys -> cool greys
+  if (s === 0) return l >= 0.94 && l < 1 ? SOFT.slice() : [r, g, b];
+  if (l < 0.03) return [r, g, b];                                           // stage black stays
+  if ((h >= 300 || h < 20) && s > 0.6) return AQUA.slice();                  // neon pink family
+  if (h >= 195 && h <= 220 && s > 0.8 && l >= 0.4 && l <= 0.6)               // amplifier blue
+    return alpha < 1 ? OCEAN_GLOW.slice() : OCEAN.slice();
+  if (h >= 195 && h <= 220 && s > 0.6 && l > 0.6 && l < 0.9) return PALE_AQUA.slice();   // pale blue light
+  if (h >= 190 && h <= 230) {                                               // cool neutrals
+    if (l >= 0.85) return l >= 0.94 ? SOFT.slice() : hslToRgb(50, 0.04, l);   // -> soft white / pale grey
+    if (l < 0.25) return hslToRgb(50, 0.1, l);                              // navy panels -> charcoal
+    return hslToRgb(50, 0.05, l);                                           // greys -> warm greys
+  }
+  return [r, g, b];
 }
 
 const hex2 = n => n.toString(16).padStart(2, '0');

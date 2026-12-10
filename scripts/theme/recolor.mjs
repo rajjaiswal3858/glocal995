@@ -7,18 +7,18 @@
 // mode; when the two differ the colour is replaced by a custom property (var(--gxN)) whose Day and
 // Night values live in /styles/glocal-palette.css, switched by <html data-theme="day|night">.
 //
-// v8 palette: Stage Black #030405 (60%), Neon Pink #FF007F (30%), Amplifier Blue #0096FF (10%).
-// The site is locked to Night; the Day values are still generated but not shown.
+// v9 "Ocean" palette: Aqua #68CFEB, Ocean Blue #1F4B5D, Soft White #FAFAFA and Charcoal #1F1E19 on
+// a Stage Black #030405 ground. The site is locked to Night; Day values are generated but not shown.
 //
-//   Night  dark surfaces -> stage black, light surfaces -> navy-black panels, buttons -> neon pink
-//          with white text, pale tints -> a navy wash, hairlines -> amplifier-blue lines, glows ->
-//          neon pink; neutral text -> cool white, muted text -> cool grey, accent text -> neon pink
+//   Night  dark surfaces -> stage black, light surfaces -> charcoal panels, buttons -> aqua with
+//          charcoal text, pale tints -> an ocean-blue wash, hairlines -> ocean-blue lines, glows ->
+//          aqua; neutral text -> soft white, muted text -> warm grey, accent text -> aqua
 //
 // Only colour values change; no selector, property or layout value is touched.
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
-const INK = '#FFFFFF';          // text placed on solid neon-pink surfaces (white)
+const INK = '#1F1E19';          // text placed on solid aqua surfaces (charcoal)
 const SKIP = /(^|[\\/])(theme\.css|theme\.js|glocal-palette\.css|gx-intro\.css)$/;
 
 // ---------------------------------------------------------------- colour maths
@@ -65,14 +65,14 @@ const isRed = ({ h, s, c }) => c > 0.25 && s > 0.45 && (h < 12 || h > 340);   //
 const isAccent = ({ c, l }) => c >= 0.12 && l > 0.18;
 
 // Hue / saturation families (lightness is derived from each original colour)
-// v8 palette: Stage Black #030405, Neon Pink #FF007F, Amplifier Blue #0096FF.
+// v9 palette: Aqua #68CFEB, Ocean Blue #1F4B5D, Soft White #FAFAFA, Charcoal #1F1E19, black #030405.
 // (The helper names below keep their v3 roles: sage = the accent, cream = the paper, ...)
 const H = {
-  sage: 330,       // #FF007F neon pink (buttons, accents, glows); dark calls -> navy-black washes
-  sageLight: 330,  // #FF1A8C neon pink, a touch lighter for text
-  blush: 212,      // white (bright accent text)
-  cream: 212,      // cool white body text
-  ink: 212,        // #030405 stage black: a cool cast in every near-black and grey
+  sage: 193,       // #68CFEB aqua (buttons, accents, glows); dark calls -> ocean-blue washes
+  sageLight: 193,  // #68CFEB aqua (accent text)
+  blush: 0,        // #FAFAFA soft white (bright accent text)
+  cream: 50,       // soft white body text (a hint of charcoal's warmth)
+  ink: 210,        // #030405 stage black: near-blacks and greys
 };
 
 /**
@@ -89,10 +89,10 @@ const tools = p => {
     out,
     R: v => ({ value: v, lime: false }),
     // light calls -> pink #EFCAD0 (hsl 351 .55); dark calls (L < .3) -> plum #3F2537 (hsl 318 .26)
-    sage: (L, s = 0.1, a, hex) => L < 0.3 ? out(212, 0.45, L * 0.7, a, hex) : out(H.sage, 1, 0.5, a, hex),
-    sageLt: (L, s = 0.12, a, hex) => out(H.sageLight, 1, 0.55, a, hex),
-    blush: (L, s = 0.14, a, hex) => out(H.blush, 0.3, Math.max(L, 0.96), a, hex),
-    cream: (L, s = 0.16, a, hex) => out(H.cream, Math.min(s, 0.2), L, a, hex),
+    sage: (L, s = 0.1, a, hex) => L < 0.3 ? out(197, 0.5, L, a, hex) : out(H.sage, 0.78, 0.67, a, hex),
+    sageLt: (L, s = 0.12, a, hex) => out(H.sageLight, 0.78, 0.67, a, hex),
+    blush: (L, s = 0.14, a, hex) => out(H.blush, 0, 0.98, a, hex),
+    cream: (L, s = 0.16, a, hex) => out(H.cream, Math.min(s, 0.06), L, a, hex),
     // near-neutral: darks lean to tech black's green, lights to limed ash's olive
     grey: (L, s = 0.03, a, hex) => out(L < 0.2 ? H.ink : H.sage, Math.min(1, s * (L < 0.2 ? 2 : 1.4)), L, a, hex),
   };
@@ -157,9 +157,9 @@ function mapDay(p, hsl, role) {
 function mapNight(p, hsl, role) {
   const { l } = hsl;
   const { R, sage, sageLt, blush, cream, grey, out } = tools(p);
-  // the cool structure colours: light -> cool grey (muted text), mid -> amplifier-blue lines
-  // (borders), dark -> navy-black panels (cards)
-  const plum = (L, a, hex) => L >= 0.6 ? out(212, 0.25, L, a, hex) : L >= 0.2 ? out(206, 0.7, L, a, hex) : out(212, 0.45, L * 0.8, a, hex);
+  // the structure colours: light -> warm grey (muted text), mid -> ocean-blue lines (borders),
+  // dark -> charcoal panels (cards)
+  const plum = (L, a, hex) => L >= 0.6 ? out(50, 0.05, L, a, hex) : L >= 0.19 ? out(197, 0.5, L * 0.95, a, hex) : out(50, 0.1, L * 0.95, a, hex);
   const accent = isAccent(hsl);
 
   if (role === 'shadow') {

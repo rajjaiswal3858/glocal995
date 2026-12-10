@@ -7,12 +7,12 @@
    letter, an ash dot drops onto the "i", then the curtain lifts.
    Skipped under reduced motion.
    ============================================================ */
-.gx-intro { --gi-bg: #ff007f; --gi-ink: #1A2026; --gi-hot: #FF007F; --gi-cool: #FF007F; --gi-rule: rgba(26, 32, 38, .28); --gi-grad: url(#gx-intro-ai-day); --gi-soft: rgba(26, 32, 38, .8); --gi-glow: rgba(255, 0, 127, .12); }
-html[data-theme="night"] .gx-intro { --gi-bg: #030405; --gi-ink: #ffffff; --gi-hot: #FF007F; --gi-cool: #ff007f; --gi-rule: rgba(242, 245, 248, .3); --gi-grad: url(#gx-intro-ai-night); --gi-soft: rgba(242, 245, 248, .78); --gi-glow: rgba(255, 0, 127, .26); }
+.gx-intro { --gi-bg: #68cfeb; --gi-ink: #23221D; --gi-hot: #68CFEB; --gi-cool: #68CFEB; --gi-rule: rgba(35, 34, 29, .28); --gi-grad: url(#gx-intro-ai-day); --gi-soft: rgba(35, 34, 29, .8); --gi-glow: rgba(104, 207, 235, .12); }
+html[data-theme="night"] .gx-intro { --gi-bg: #030405; --gi-ink: #ffffff; --gi-hot: #68CFEB; --gi-cool: #68cfeb; --gi-rule: rgba(250, 250, 250, .3); --gi-grad: url(#gx-intro-ai-night); --gi-soft: rgba(250, 250, 250, .78); --gi-glow: rgba(104, 207, 235, .26); }
 
 /* Pre-paint cover so the header doesn't flash before the intro mounts (fails open after 2s). */
 html:not(.gx-intro-on):not(.gx-intro-off) body.home::before {
-  content: ""; position: fixed; inset: 0; z-index: 2147483000; background: #ff007f;
+  content: ""; position: fixed; inset: 0; z-index: 2147483000; background: #68cfeb;
   animation: gx-intro-failsafe 0s linear 2s forwards;
 }
 html[data-theme="night"]:not(.gx-intro-on):not(.gx-intro-off) body.home::before { background: #030405; }
@@ -88,7 +88,7 @@ html.gx-intro-on .gx-intro,
 @media (prefers-reduced-motion: reduce) { .gx-intro { display: none !important; } }
 
 /* "AI" gradient: crimson -> magenta by day, magenta -> pink by night */
-.gx-intro .gi-s-crimson { stop-color: #FF007F; }
-.gx-intro .gi-s-magenta { stop-color: #FF007F; }
-html[data-theme="night"] .gx-intro .gi-s-magenta { stop-color: #FF007F; }
-html[data-theme="night"] .gx-intro .gi-s-pink { stop-color: #f6f8fa; }
+.gx-intro .gi-s-crimson { stop-color: #68CFEB; }
+.gx-intro .gi-s-magenta { stop-color: #68CFEB; }
+html[data-theme="night"] .gx-intro .gi-s-magenta { stop-color: #68CFEB; }
+html[data-theme="night"] .gx-intro .gi-s-pink { stop-color: #fafafa; }
